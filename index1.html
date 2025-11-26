@@ -1,0 +1,1053 @@
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>晚宴抽奖系统</title>
+    <script src="https://res.gemcoder.com/js/reload.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#3B82F6',
+              secondary: '#F59E0B',
+              accent: '#EC4899',
+              dark: '#1E293B',
+              light: '#F8FAFC'
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif']
+            },
+            animation: {
+              'bounce-slow': 'bounce 3s infinite',
+              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'spin-slow': 'spin 8s linear infinite'
+            }
+          }
+        }
+      };
+    </script>
+    <style type="text/tailwindcss">
+      @layer utilities {
+          .content-auto {
+              content-visibility: auto;
+          }
+          .text-shadow {
+              text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+          }
+          .text-shadow-lg {
+              text-shadow: 0 4px 8px rgba(0,0,0,0.25);
+          }
+          .bg-gradient-primary {
+              background-image: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+          }
+          .bg-glass {
+              background: rgba(255, 255, 255, 0.25);
+              backdrop-filter: blur(10px);
+              -webkit-backdrop-filter: blur(10px);
+          }
+          .prize-animation {
+              animation: prizePopup 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+          }
+          @keyframes prizePopup {
+              0% { transform: scale(0.8); opacity: 0; }
+              70% { transform: scale(1.1); }
+              100% { transform: scale(1); opacity: 1; }
+          }
+      }
+    </style>
+  </head>
+  <body class="bg-[#FFFBF4] min-h-screen font-sans text-dark">
+    <!-- [MODULE] a1b_主内容区域 -->
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+      <!-- [MODULE] c2d_页面标题 -->
+      <header class="text-center mb-10">
+        <h1
+          class="text-[clamp(2rem,5vw,3.5rem)] font-bold text-primary mb-2 text-shadow-lg"
+        >
+          晚宴抽奖系统
+        </h1>
+        <div class="mt-4 flex justify-center">
+          <div
+            class="h-1 w-24 bg-gradient-to-r from-primary to-accent rounded-full"
+          ></div>
+        </div>
+      </header>
+      <!-- [/MODULE] c2d_页面标题 -- 包含系统标题和副标题 -->
+      <!-- [MODULE] e3f_抽奖主界面 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- [MODULE] g4h_左侧控制面板 -->
+        <div class="lg:col-span-1 space-y-6">
+          <!-- [MODULE] i5j_参与人员管理 -->
+          <div
+            class="bg-white rounded-xl shadow-lg p-6 transition-all duration-300 hover:shadow-xl"
+            style="padding-bottom:24px"
+          >
+            <h2 class="text-xl font-bold text-dark mb-4 flex items-center">
+              <i class="fas fa-users text-primary mr-2"> </i>
+              参与人员管理
+            </h2>
+            <div class="mb-4">
+              <label
+                class="block text-sm font-medium text-gray-700 mb-1"
+                for="participantName"
+              >
+                添加参与人员
+              </label>
+              <div class="flex gap-2">
+                <input
+                  class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none"
+                  id="participantName"
+                  placeholder="请输入姓名"
+                  type="text"
+                />
+                <button
+                  class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg transition-all flex items-center"
+                  id="addParticipant"
+                >
+                  <i class="fas fa-plus mr-1"> </i>
+                  添加
+                </button>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label
+                class="block text-sm font-medium text-gray-700 mb-1"
+                for="batchImport"
+              >
+                批量导入
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  accept=".txt,.csv"
+                  class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none"
+                  id="batchImport"
+                  style="width:257px;height:48px"
+                  type="file"
+                />
+                <button
+                  class="bg-secondary hover:bg-secondary/90 text-white px-4 py-2 rounded-lg transition-all flex items-center justify-center transform hover:scale-105 active:scale-95 shadow-md hover:shadow-lg whitespace-nowrap"
+                  id="importBtn"
+                >
+                  <i class="fas fa-file-import mr-1"> </i>
+                  导入
+                </button>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">
+                支持TXT或CSV文件，每行一个姓名
+              </p>
+            </div>
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-sm font-medium text-gray-700">
+                已参与人数:
+                <span class="text-primary font-bold" id="participantCount">
+                  0
+                </span>
+              </span>
+              <button
+                class="text-sm text-red-500 hover:text-red-600 transition-colors flex items-center"
+                id="clearAll"
+              >
+                <i class="fas fa-trash-alt mr-1"> </i>
+                清空
+              </button>
+            </div>
+            <div class="relative">
+              <div
+                class="max-h-64 overflow-y-auto pr-1 space-y-1"
+                id="participantList"
+              >
+                <div class="text-center text-gray-400 py-10 text-sm">
+                  <i class="fas fa-info-circle mb-2 block text-2xl"> </i>
+                  暂无参与人员，请添加
+                </div>
+              </div>
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-white/80 to-transparent pointer-events-none opacity-0 transition-opacity duration-300"
+                id="listGradient"
+              ></div>
+            </div>
+          </div>
+          <!-- [/MODULE] i5j_参与人员管理 -- 包含添加单个人员、批量导入、清空人员列表功能 -->
+          <!-- [MODULE] k6l_抽奖设置 -->
+          <div
+            class="bg-white rounded-xl shadow-lg p-6 transition-all duration-300 hover:shadow-xl"
+          >
+            <h2 class="text-xl font-bold text-dark mb-4 flex items-center">
+              <i class="fas fa-cog text-primary mr-2"> </i>
+              抽奖设置
+            </h2>
+            <div class="mb-4">
+              <label
+                class="block text-sm font-medium text-gray-700 mb-1"
+                for="prizeCount"
+              >
+                抽奖人数
+              </label>
+              <select
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none"
+                id="prizeCount"
+              >
+                <option value="1">1人</option>
+                <option value="2">2人</option>
+                <option value="3">3人</option>
+                <option value="5">5人</option>
+                <option value="10">10人</option>
+                <option value="custom">自定义</option>
+              </select>
+            </div>
+            <div class="mb-4 hidden" id="customCountContainer">
+              <label
+                class="block text-sm font-medium text-gray-700 mb-1"
+                for="customPrizeCount"
+              >
+                自定义人数
+              </label>
+              <input
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none"
+                id="customPrizeCount"
+                max="100"
+                min="1"
+                type="number"
+                value="1"
+              />
+            </div>
+            <div class="mb-4">
+              <label
+                class="block text-sm font-medium text-gray-700 mb-1"
+                for="drawSpeed"
+              >
+                抽奖速度
+              </label>
+              <select
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none"
+                id="drawSpeed"
+              >
+                <option value="fast">快速</option>
+                <option selected value="normal">正常</option>
+                <option value="slow">慢速</option>
+              </select>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+              <h3 class="font-medium text-sm text-gray-700 mb-2">
+                历史中奖记录
+              </h3>
+              <div class="max-h-32 overflow-y-auto text-sm" id="historyRecords">
+                <div class="text-center text-gray-400 py-6 text-xs">
+                  暂无抽奖记录
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- [/MODULE] k6l_抽奖设置 -- 包含抽奖人数设置、速度设置和历史记录查看 -->
+        </div>
+        <!-- [/MODULE] g4h_左侧控制面板 -- 包含参与人员管理和抽奖设置 -->
+        <!-- [MODULE] m7n_中间抽奖区域 -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- [MODULE] o8p_抽奖显示区域 -->
+          <div
+            class="bg-white rounded-xl shadow-xl p-8 transition-all duration-300 hover:shadow-2xl relative overflow-hidden"
+          >
+            <div
+              class="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-bl-full -mr-10 -mt-10"
+            ></div>
+            <h2
+              class="text-xl font-bold text-dark mb-6 flex items-center relative z-10"
+            >
+              <i class="fas fa-gift text-secondary mr-2"> </i>
+              抽奖区域
+            </h2>
+            <div
+              class="min-h-[400px] flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl p-6 transition-all duration-300"
+              id="drawArea"
+            >
+              <div class="text-center" id="waitingState">
+                <div
+                  class="w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6"
+                >
+                  <i
+                    class="fas fa-hand-pointer text-4xl text-primary animate-bounce-slow"
+                  >
+                  </i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-700 mb-2">准备就绪</h3>
+                <p class="text-gray-500 mb-8">请点击下方开始按钮进行抽奖</p>
+                <div class="text-gray-500 text-sm mb-6">
+                  <p>
+                    当前设置:
+                    <span class="font-medium text-dark" id="currentSettings">
+                      抽取
+                      <span id="currentDrawCount"> 1 </span>
+                      人 · 速度:
+                      <span id="currentDrawSpeed"> 正常 </span>
+                    </span>
+                  </p>
+                </div>
+                <button
+                  class="bg-secondary hover:bg-secondary/90 text-white px-8 py-3 rounded-lg transition-all text-lg font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-secondary/30"
+                  id="startDraw"
+                >
+                  <i class="fas fa-play mr-2"> </i>
+                  开始抽奖
+                </button>
+              </div>
+              <div class="hidden text-center w-full" id="drawingState">
+                <div
+                  class="text-5xl font-bold text-primary mb-8 min-h-[200px] flex items-center justify-center w-full"
+                >
+                  <div class="text-center w-full h-full" id="rollingNames">
+                    <!-- 抽奖滚动名字将在这里动态生成 -->
+                  </div>
+                </div>
+              </div>
+              <div class="hidden w-full" id="resultState">
+                <h3 class="text-2xl font-bold text-dark mb-6">
+                  恭喜以下中奖者!
+                </h3>
+                <div
+                  class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-8"
+                  id="winnersList"
+                >
+                  <!-- 中奖者名单将在这里动态生成 -->
+                </div>
+                <div class="flex justify-center">
+                  <button
+                    class="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg transition-all text-lg font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-primary/30"
+                    id="newDraw"
+                  >
+                    <i class="fas fa-redo mr-2"> </i>
+                    继续抽奖
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- [/MODULE] o8p_抽奖显示区域 -- 包含等待状态、抽奖状态和结果展示状态 -->
+          <!-- [MODULE] q9r_抽奖结果展示 -->
+          <div
+            class="bg-white rounded-xl shadow-lg p-6 transition-all duration-300 hover:shadow-xl"
+          >
+            <h2 class="text-xl font-bold text-dark mb-4 flex items-center">
+              <i class="fas fa-trophy text-secondary mr-2"> </i>
+              中奖结果公示
+            </h2>
+            <div
+              class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"
+              id="allWinners"
+            >
+              <div
+                class="col-span-full text-center text-gray-400 py-10"
+                id="noWinnersPlaceholder"
+              >
+                <i class="fas fa-trophy-alt text-3xl mb-3 opacity-30"> </i>
+                <p>暂无中奖记录</p>
+              </div>
+            </div>
+          </div>
+          <!-- [/MODULE] q9r_抽奖结果展示 -- 展示所有中奖者信息 -->
+        </div>
+        <!-- [/MODULE] m7n_中间抽奖区域 -- 包含抽奖显示区域和结果展示 -->
+      </div>
+      <!-- [/MODULE] e3f_抽奖主界面 -- 包含左侧控制面板和中间抽奖区域 -->
+      <!-- [MODULE] s0t_底部信息 -->
+      <footer class="mt-12 text-center text-gray-500 text-sm">
+        <p class="yt-editor" contenteditable="false" style="outline: none;">
+          © 2025 晚宴抽奖系统 | 公平公正公开
+        </p>
+      </footer>
+      <!-- [/MODULE] s0t_底部信息 -- 包含版权信息 -->
+    </div>
+    <!-- [/MODULE] a1b_主内容区域 -- 包含整个抽奖系统的所有内容 -->
+    <!-- [MODULE] u1v_批量导入模态框 -->
+    <div
+      class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden"
+      id="batchImportModal"
+    >
+      <div
+        class="bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 transform transition-all duration-300 scale-95 opacity-0"
+        id="modalContent"
+      >
+        <div class="p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-bold text-dark">批量导入参与人员</h3>
+            <button
+              class="text-gray-400 hover:text-gray-600 transition-colors"
+              id="closeModal"
+            >
+              <i class="fas fa-times text-lg"> </i>
+            </button>
+          </div>
+          <div class="mb-4">
+            <p class="text-sm text-gray-600 mb-3">
+              请将姓名按行分隔，粘贴到下方文本框中：
+            </p>
+            <textarea
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none font-mono text-sm"
+              id="batchNames"
+              placeholder="张三
+李四
+王五
+..."
+              rows="8"
+            >
+            </textarea>
+          </div>
+          <div class="flex justify-end gap-3 mt-6">
+            <button
+              class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              id="cancelImport"
+            >
+              取消
+            </button>
+            <button
+              class="bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg transition-all"
+              id="confirmImport"
+            >
+              确认导入
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- [/MODULE] u1v_批量导入模态框 -- 用于批量导入参与人员名单 -->
+    <!-- [JSMOD] w2x_数据存储与初始化 -->
+    <script id="dataModule">
+      // 页面加载时初始化渲染
+      document.addEventListener('DOMContentLoaded', function () {
+        initializeApp();
+      });
+      // 应用数据存储
+      var appData = {
+        participants: [],
+        winners: [],
+        drawHistory: [],
+        settings: {
+          drawCount: 1,
+          drawSpeed: 'normal'
+        }
+      };
+      // 初始化应用
+      function initializeApp() {
+        // 从本地存储加载数据
+        loadDataFromLocalStorage();
+        // 更新UI显示
+        updateParticipantList();
+        updateParticipantCount();
+        updateWinnersDisplay();
+        updateHistoryRecords();
+      }
+      // 从本地存储加载数据
+      function loadDataFromLocalStorage() {
+        var savedData = localStorage.getItem('drawAppData');
+        if (savedData) {
+          var parsedData = JSON.parse(savedData);
+          appData.participants = parsedData.participants || [];
+          appData.winners = parsedData.winners || [];
+          appData.drawHistory = parsedData.drawHistory || [];
+          appData.settings = parsedData.settings || appData.settings;
+        }
+      }
+      // 保存数据到本地存储
+      function saveDataToLocalStorage() {
+        localStorage.setItem('drawAppData', JSON.stringify(appData));
+      }
+    </script>
+    <!-- [/JSMOD] w2x_数据存储与初始化 -- 负责应用数据的存储、加载和初始化 -->
+    <!-- [JSMOD] y3z_参与人员管理 -->
+    <script id="participantModule">
+      // 设置参与人员管理相关的事件监听器
+      function setupParticipantEventListeners() {
+        // 添加参与人员按钮
+        var addBtn = document.getElementById('addParticipant');
+        if (addBtn) {
+          addBtn.addEventListener('click', addParticipant);
+        }
+        // 输入框回车添加
+        var nameInput = document.getElementById('participantName');
+        if (nameInput) {
+          nameInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+              addParticipant();
+            }
+          });
+        }
+        // 清空所有参与人员
+        var clearBtn = document.getElementById('clearAll');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', clearAllParticipants);
+        }
+        // 批量导入按钮
+        var importBtn = document.getElementById('importBtn');
+        if (importBtn) {
+          importBtn.addEventListener('click', openImportModal);
+        }
+        // 关闭模态框
+        var closeModalBtn = document.getElementById('closeModal');
+        if (closeModalBtn) {
+          closeModalBtn.addEventListener('click', closeImportModal);
+        }
+        // 取消导入
+        var cancelImportBtn = document.getElementById('cancelImport');
+        if (cancelImportBtn) {
+          cancelImportBtn.addEventListener('click', closeImportModal);
+        }
+        // 确认导入
+        var confirmImportBtn = document.getElementById('confirmImport');
+        if (confirmImportBtn) {
+          confirmImportBtn.addEventListener('click', importBatchNames);
+        }
+        // 文件导入
+        var fileInput = document.getElementById('batchImport');
+        if (fileInput) {
+          fileInput.addEventListener('change', handleFileImport);
+        }
+      }
+      // 添加参与人员
+      function addParticipant() {
+        var input = document.getElementById('participantName');
+        if (!input) return;
+        var name = input.value.trim();
+        if (name) {
+          // 检查是否已存在
+          if (appData.participants.some(function (p) {
+            return p.name === name;
+          })) {
+            alert('该人员已存在！');
+            return;
+          }
+          appData.participants.push({
+            id: Date.now().toString(),
+            name: name,
+            isWinner: false
+          });
+          input.value = '';
+          updateParticipantList();
+          updateParticipantCount();
+          saveDataToLocalStorage();
+          // 聚焦输入框
+          input.focus();
+        } else {
+          alert('请输入姓名！');
+        }
+      }
+      // 更新参与人员列表
+      function updateParticipantList() {
+        var listContainer = document.getElementById('participantList');
+        if (!listContainer) return;
+        if (appData.participants.length === 0) {
+          listContainer.innerHTML = "<div class=\"text-center text-gray-400 py-10 text-sm\">\n                        <i class=\"fas fa-info-circle mb-2 block text-2xl\"></i>\n                        \u6682\u65E0\u53C2\u4E0E\u4EBA\u5458\uFF0C\u8BF7\u6DFB\u52A0\n                    </div>";
+          return;
+        }
+        listContainer.innerHTML = '';
+        appData.participants.forEach(function (participant) {
+          var item = document.createElement('div');
+          item.className = "flex justify-between items-center p-2 rounded-lg transition-all".concat(participant.isWinner ? 'bg-gray-100 text-gray-500' : 'hover:bg-gray-50');
+          item.innerHTML = "<span class=\"truncate".concat(participant.isWinner ? 'line-through' : '', "\">").concat(participant.name, "</span>\n                    <button class=\"delete-participant text-gray-400 hover:text-red-500 transition-colors p-1\" data-id=\"").concat(participant.id, "\">\n                        <i class=\"fas fa-times\"></i>\n                    </button>");
+          listContainer.appendChild(item);
+        });
+        // 添加删除事件监听
+        document.querySelectorAll('.delete-participant').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            var id = e.currentTarget.getAttribute('data-id');
+            deleteParticipant(id);
+          });
+        });
+        // 显示/隐藏滚动渐变
+        var gradient = document.getElementById('listGradient');
+        if (gradient) {
+          if (listContainer.scrollHeight > listContainer.clientHeight) {
+            gradient.classList.remove('opacity-0');
+          } else {
+            gradient.classList.add('opacity-0');
+          }
+        }
+      }
+      // 删除参与人员
+      function deleteParticipant(id) {
+        var index = appData.participants.findIndex(function (p) {
+          return p.id === id;
+        });
+        if (index !== -1) {
+          appData.participants.splice(index, 1);
+          updateParticipantList();
+          updateParticipantCount();
+          saveDataToLocalStorage();
+        }
+      }
+      // 清空所有参与人员
+      function clearAllParticipants() {
+        if (confirm('确定要清空所有参与人员吗？此操作不可恢复！')) {
+          appData.participants = [];
+          updateParticipantList();
+          updateParticipantCount();
+          saveDataToLocalStorage();
+        }
+      }
+      // 更新参与人数显示
+      function updateParticipantCount() {
+        var countElement = document.getElementById('participantCount');
+        if (countElement) {
+          countElement.textContent = appData.participants.length;
+        }
+      }
+      // 打开批量导入模态框
+      function openImportModal() {
+        var modal = document.getElementById('batchImportModal');
+        var modalContent = document.getElementById('modalContent');
+        if (modal && modalContent) {
+          modal.classList.remove('hidden');
+          // 触发动画
+          setTimeout(function () {
+            modalContent.classList.remove('scale-95', 'opacity-0');
+            modalContent.classList.add('scale-100', 'opacity-100');
+          }, 10);
+          // 清空文本框
+          var textarea = document.getElementById('batchNames');
+          if (textarea) {
+            textarea.value = '';
+          }
+        }
+      }
+      // 关闭批量导入模态框
+      function closeImportModal() {
+        var modal = document.getElementById('batchImportModal');
+        var modalContent = document.getElementById('modalContent');
+        if (modal && modalContent) {
+          modalContent.classList.remove('scale-100', 'opacity-100');
+          modalContent.classList.add('scale-95', 'opacity-0');
+          setTimeout(function () {
+            modal.classList.add('hidden');
+            // 重置文件输入
+            var fileInput = document.getElementById('batchImport');
+            if (fileInput) {
+              fileInput.value = '';
+            }
+          }, 300);
+        }
+      }
+      // 批量导入姓名
+      function importBatchNames() {
+        var textarea = document.getElementById('batchNames');
+        if (!textarea) return;
+        var text = textarea.value.trim();
+        if (!text) {
+          alert('请输入姓名！');
+          return;
+        }
+        var names = text.split(/[\r\n]+/).filter(function (name) {
+          return name.trim();
+        });
+        var addedCount = 0;
+        var duplicateCount = 0;
+        names.forEach(function (name) {
+          name = name.trim();
+          if (name && !appData.participants.some(function (p) {
+            return p.name === name;
+          })) {
+            appData.participants.push({
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+              name: name,
+              isWinner: false
+            });
+            addedCount++;
+          } else if (name) {
+            duplicateCount++;
+          }
+        });
+        updateParticipantList();
+        updateParticipantCount();
+        saveDataToLocalStorage();
+        closeImportModal();
+        alert("\u5BFC\u5165\u5B8C\u6210\uFF01\u6210\u529F\u6DFB\u52A0".concat(addedCount, "\u4EBA\uFF0C").concat(duplicateCount, "\u4EBA\u5DF2\u5B58\u5728\u3002"));
+      }
+      // 处理文件导入
+      function handleFileImport(e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            var content = e.target.result;
+            var textarea = document.getElementById('batchNames');
+            if (textarea) {
+              textarea.value = content;
+            }
+            openImportModal();
+          } catch (error) {
+            alert('文件读取失败，请重试！');
+          }
+        };
+        reader.readAsText(file);
+      }
+    </script>
+    <!-- [/JSMOD] y3z_参与人员管理 -- 负责参与人员的添加、删除、批量导入等功能 -->
+    <!-- [JSMOD] z4y_抽奖逻辑控制 -->
+    <script id="drawModule">
+      function _toConsumableArray(arr) {
+        return _arrayWithoutHoles(arr) || _iterableToArray(arr) || _unsupportedIterableToArray(arr) || _nonIterableSpread();
+      }
+      function _nonIterableSpread() {
+        throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+      }
+      function _unsupportedIterableToArray(o, minLen) {
+        if (!o) return;
+        if (typeof o === "string") return _arrayLikeToArray(o, minLen);
+        var n = Object.prototype.toString.call(o).slice(8, -1);
+        if (n === "Object" && o.constructor) n = o.constructor.name;
+        if (n === "Map" || n === "Set") return Array.from(o);
+        if (n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n)) return _arrayLikeToArray(o, minLen);
+      }
+      function _iterableToArray(iter) {
+        if (typeof Symbol !== "undefined" && iter[Symbol.iterator] != null || iter["@@iterator"] != null) return Array.from(iter);
+      }
+      function _arrayWithoutHoles(arr) {
+        if (Array.isArray(arr)) return _arrayLikeToArray(arr);
+      }
+      function _arrayLikeToArray(arr, len) {
+        if (len == null || len > arr.length) len = arr.length;
+        for (var i = 0, arr2 = new Array(len); i < len; i++) arr2[i] = arr[i];
+        return arr2;
+      }
+      // 抽奖相关变量
+      var isDrawing = false;
+      var drawInterval = null;
+      var currentSpeed = 100; // 默认速度
+      var currentDrawCount = 1;
+      var rollingNamesElement = null;
+      var candidates = [];
+      var currentRollingNames = [];
+      var countdownTimer = null;
+      var countdownSeconds = 5;
+      // 设置抽奖相关的事件监听器
+      function setupDrawEventListeners() {
+        // 开始抽奖按钮
+        var startBtn = document.getElementById('startDraw');
+        if (startBtn) {
+          startBtn.addEventListener('click', startDraw);
+        }
+        // 再来一次按钮
+        var newDrawBtn = document.getElementById('newDraw');
+        if (newDrawBtn) {
+          newDrawBtn.addEventListener('click', resetDraw);
+        }
+        // 保存结果按钮
+        var saveResultBtn = document.getElementById('saveResult');
+        if (saveResultBtn) {
+          saveResultBtn.addEventListener('click', saveDrawResult);
+        }
+        // 抽奖人数选择
+        var countSelect = document.getElementById('prizeCount');
+        if (countSelect) {
+          countSelect.addEventListener('change', updateDrawSettings);
+        }
+        // 自定义抽奖人数
+        var customCountInput = document.getElementById('customPrizeCount');
+        if (customCountInput) {
+          customCountInput.addEventListener('change', updateCustomDrawCount);
+        }
+        // 抽奖速度选择
+        var speedSelect = document.getElementById('drawSpeed');
+        if (speedSelect) {
+          speedSelect.addEventListener('change', updateDrawSpeed);
+        }
+        // 初始化当前设置显示
+        updateDrawSettings();
+        updateDrawSpeed();
+      }
+      // 更新抽奖设置显示
+      function updateDrawSettings() {
+        var countSelect = document.getElementById('prizeCount');
+        var customContainer = document.getElementById('customCountContainer');
+        var currentDrawCountElement = document.getElementById('currentDrawCount');
+        if (!countSelect || !customContainer || !currentDrawCountElement) return;
+        if (countSelect.value === 'custom') {
+          customContainer.classList.remove('hidden');
+          var customCount = parseInt(document.getElementById('customPrizeCount').value) || 1;
+          currentDrawCount = customCount;
+          currentDrawCountElement.textContent = customCount;
+        } else {
+          customContainer.classList.add('hidden');
+          currentDrawCount = parseInt(countSelect.value);
+          currentDrawCountElement.textContent = countSelect.value;
+        }
+        appData.settings.drawCount = countSelect.value;
+        appData.settings.customCount = currentDrawCount;
+        saveDataToLocalStorage();
+      }
+      // 更新自定义抽奖人数
+      function updateCustomDrawCount() {
+        var customCountInput = document.getElementById('customPrizeCount');
+        var currentDrawCountElement = document.getElementById('currentDrawCount');
+        if (!customCountInput || !currentDrawCountElement) return;
+        var customCount = parseInt(customCountInput.value) || 1;
+        currentDrawCount = customCount;
+        currentDrawCountElement.textContent = customCount;
+        appData.settings.customCount = customCount;
+        saveDataToLocalStorage();
+      }
+      // 更新抽奖速度
+      function updateDrawSpeed() {
+        var speedSelect = document.getElementById('drawSpeed');
+        var currentDrawSpeedElement = document.getElementById('currentDrawSpeed');
+        if (!speedSelect || !currentDrawSpeedElement) return;
+        currentDrawSpeedElement.textContent = speedSelect.options[speedSelect.selectedIndex].text;
+        // 设置速度值（毫秒）
+        switch (speedSelect.value) {
+          case 'fast':
+            currentSpeed = 50;
+            break;
+          case 'normal':
+            currentSpeed = 100;
+            break;
+          case 'slow':
+            currentSpeed = 200;
+            break;
+        }
+        appData.settings.drawSpeed = speedSelect.value;
+        saveDataToLocalStorage();
+      }
+      // 开始抽奖
+      function startDraw() {
+        // 检查是否有足够的参与人员
+        var availableParticipants = appData.participants.filter(function (p) {
+          return !p.isWinner;
+        });
+        if (availableParticipants.length < currentDrawCount) {
+          alert("\u53C2\u4E0E\u4EBA\u6570\u4E0D\u8DB3\uFF01\u5F53\u524D\u53EF\u53C2\u4E0E:".concat(availableParticipants.length, "\u4EBA\uFF0C\u9700\u8981:").concat(currentDrawCount, "\u4EBA"));
+          return;
+        }
+        // 切换到抽奖状态
+        document.getElementById('waitingState').classList.add('hidden');
+        document.getElementById('drawingState').classList.remove('hidden');
+
+        // 重置倒计时
+        countdownSeconds = 5;
+        var countdownElement = document.getElementById('countdown');
+        if (countdownElement) {
+          countdownElement.textContent = countdownSeconds;
+        }
+
+        // 开始倒计时
+        startCountdown();
+        isDrawing = true;
+        candidates = availableParticipants;
+        rollingNamesElement = document.getElementById('rollingNames');
+
+        // 开始滚动名字
+        drawInterval = setInterval(rollNames, currentSpeed);
+      }
+      // 开始倒计时
+      function startCountdown() {
+        clearInterval(countdownTimer);
+        countdownTimer = setInterval(function () {
+          countdownSeconds--;
+          var countdownElement = document.getElementById('countdown');
+          if (countdownElement) {
+            countdownElement.textContent = countdownSeconds;
+          }
+          if (countdownSeconds <= 0) {
+            clearInterval(countdownTimer);
+            stopDraw();
+          }
+        }, 1000);
+      }
+      // 滚动名字
+      function rollNames() {
+        if (!isDrawing || !rollingNamesElement) return;
+        // 随机选择名字显示
+        currentRollingNames = [];
+        for (var i = 0; i < currentDrawCount; i++) {
+          var randomIndex = Math.floor(Math.random() * candidates.length);
+          currentRollingNames.push(candidates[randomIndex].name);
+        }
+        // 根据抽奖人数更新显示布局
+        var namesHTML = '';
+        if (currentDrawCount <= 3) {
+          // 少量人员时，垂直居中显示
+          namesHTML = '<div class="flex flex-col items-center justify-center h-full">' +
+            currentRollingNames.map(function (name) {
+              return "<div class=\"py-2 text-5xl font-bold text-primary\">".concat(name, "</div>");
+            }).join('') + '</div>';
+        } else if (currentDrawCount <= 6) {
+          // 中等数量时，使用网格布局
+          namesHTML = '<div class="grid grid-cols-2 gap-4 justify-items-center w-full">' +
+            currentRollingNames.map(function (name) {
+              return "<div class=\"py-2 text-4xl font-bold text-primary\">".concat(name, "</div>");
+            }).join('') + '</div>';
+        } else {
+          // 较多人员时，使用网格布局增加列数
+          namesHTML = '<div class="grid grid-cols-3 gap-3 justify-items-center w-full">' +
+            currentRollingNames.map(function (name) {
+              return "<div class=\"py-1 text-3xl font-bold text-primary\">".concat(name, "</div>");
+            }).join('') + '</div>';
+        }
+        // 更新显示
+        rollingNamesElement.innerHTML = namesHTML;
+      }
+      // 停止抽奖
+      function stopDraw() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        clearInterval(drawInterval);
+        clearInterval(countdownTimer);
+        // 标记中奖者
+        var winners = _toConsumableArray(new Set(currentRollingNames)); // 去重
+        // 如果去重后数量不足，补充随机选择
+        while (winners.length < currentDrawCount) {
+          var randomIndex = Math.floor(Math.random() * candidates.length);
+          var candidate = candidates[randomIndex];
+          if (!winners.includes(candidate.name)) {
+            winners.push(candidate.name);
+          }
+        }
+        // 显示结果
+        showDrawResult(winners);
+        // 自动保存结果
+        setTimeout(saveDrawResult, 1000);
+      }
+      // 显示抽奖结果
+      function showDrawResult(winners) {
+        // 切换到结果状态
+        document.getElementById('drawingState').classList.add('hidden');
+        document.getElementById('resultState').classList.remove('hidden');
+        // 更新中奖者列表
+        var winnersListElement = document.getElementById('winnersList');
+        if (!winnersListElement) return;
+        winnersListElement.innerHTML = '';
+        winners.forEach(function (winnerName, index) {
+          // 标记为中奖者
+          var participant = appData.participants.find(function (p) {
+            return p.name === winnerName;
+          });
+          if (participant) {
+            participant.isWinner = true;
+          }
+          var winnerElement = document.createElement('div');
+          winnerElement.className = 'bg-gradient-primary text-white p-4 rounded-lg text-center prize-animation';
+          winnerElement.innerHTML = "<div class=\"text-2xl font-bold mb-1\">".concat(index + 1, "</div>\n                    <div class=\"font-medium\">").concat(winnerName, "</div>");
+          winnersListElement.appendChild(winnerElement);
+        });
+        // 保存临时结果
+        appData.tempWinners = winners;
+        // 更新参与人员列表
+        updateParticipantList();
+      }
+      // 重置抽奖
+      function resetDraw() {
+        document.getElementById('resultState').classList.add('hidden');
+        document.getElementById('waitingState').classList.remove('hidden');
+        // 清除临时结果
+        if (appData.tempWinners) {
+          // 撤销临时中奖标记
+          appData.tempWinners.forEach(function (winnerName) {
+            var participant = appData.participants.find(function (p) {
+              return p.name === winnerName;
+            });
+            if (participant) {
+              participant.isWinner = false;
+            }
+          });
+          delete appData.tempWinners;
+          updateParticipantList();
+        }
+      }
+      // 保存抽奖结果
+      function saveDrawResult() {
+        if (!appData.tempWinners || appData.tempWinners.length === 0) return;
+        // 创建抽奖记录
+        var drawRecord = {
+          id: Date.now().toString(),
+          date: new Date().toLocaleString(),
+          count: appData.tempWinners.length,
+          winners: appData.tempWinners
+        };
+        // 添加到历史记录
+        appData.drawHistory.unshift(drawRecord);
+        // 添加到中奖者列表
+        appData.tempWinners.forEach(function (name) {
+          var existingWinner = appData.winners.find(function (w) {
+            return w.name === name;
+          });
+          if (!existingWinner) {
+            appData.winners.push({
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 5),
+              name: name,
+              drawDate: new Date().toLocaleString()
+            });
+          }
+        });
+        // 清除临时结果
+        delete appData.tempWinners;
+        // 保存数据
+        saveDataToLocalStorage();
+        // 更新显示
+        updateHistoryRecords();
+        updateWinnersDisplay();
+        // 重置抽奖界面
+        // resetDraw(); // 注释掉立即重置，让用户看到结果后再手动重置
+        // alert('抽奖结果已保存！'); // 不再需要弹窗提示
+      }
+      // 更新历史记录
+      function updateHistoryRecords() {
+        var historyElement = document.getElementById('historyRecords');
+        if (!historyElement) return;
+        if (appData.drawHistory.length === 0) {
+          historyElement.innerHTML = "<div class=\"text-center text-gray-400 py-6 text-xs\">\u6682\u65E0\u62BD\u5956\u8BB0\u5F55</div>";
+          return;
+        }
+        historyElement.innerHTML = '';
+        appData.drawHistory.slice(0, 5).forEach(function (record) {
+          var recordElement = document.createElement('div');
+          recordElement.className = 'mb-2 pb-2 border-b border-gray-100 last:border-0 last:mb-0 last:pb-0';
+          recordElement.innerHTML = "<div class=\"text-xs text-gray-500\">".concat(record.date, "\xB7 \u62BD\u53D6").concat(record.count, "\u4EBA</div>\n                    <div class=\"text-sm text-gray-700 truncate\">").concat(record.winners.join('、'), "</div>");
+          historyElement.appendChild(recordElement);
+        });
+        if (appData.drawHistory.length > 5) {
+          var moreElement = document.createElement('div');
+          moreElement.className = 'text-center text-xs text-gray-400 mt-1';
+          moreElement.textContent = "... \u8FD8\u6709".concat(appData.drawHistory.length - 5, "\u6761\u8BB0\u5F55");
+          historyElement.appendChild(moreElement);
+        }
+      }
+      // 更新中奖者展示 (倒序排列)
+      function updateWinnersDisplay() {
+        var winnersElement = document.getElementById('allWinners');
+        if (!winnersElement) return;
+        if (appData.winners.length === 0) {
+          winnersElement.innerHTML = "<div class=\"col-span-full text-center text-gray-400 py-10\">\n                        <i class=\"fas fa-trophy-alt text-3xl mb-3 opacity-30\"></i>\n                        <p>\u6682\u65E0\u4E2D\u5956\u8BB0\u5F55</p>\n                    </div>";
+          return;
+        }
+        winnersElement.innerHTML = '';
+        // 倒序排列显示中奖者
+        var reversedWinners = [].concat(appData.winners).reverse();
+        reversedWinners.forEach(function (winner, index) {
+          var winnerElement = document.createElement('div');
+          winnerElement.className = 'bg-white border border-gray-200 rounded-lg p-3 text-center hover:shadow-md transition-all';
+          // 使用反转后的索引计算中奖位次
+          var rank = appData.winners.length - index;
+          winnerElement.innerHTML = "<div class=\"text-xs text-gray-500 mb-1\">\u7B2C".concat(rank, "\u4F4D\u4E2D\u5956\u8005</div>\n                    <div class=\"font-bold text-dark\">").concat(winner.name, "</div>\n                    <div class=\"text-xs text-gray-400 mt-1\">").concat(winner.drawDate, "</div>");
+          winnersElement.appendChild(winnerElement);
+        });
+      }
+    </script>
+    <!-- [/JSMOD] z4y_抽奖逻辑控制 -- 负责抽奖过程控制、结果展示和保存 -->
+    <!-- [JSMOD] a5z_主应用初始化 -->
+    <script id="appInitialization">
+      // 页面加载时初始化渲染
+      document.addEventListener('DOMContentLoaded', function () {
+        // 初始化各个模块的事件监听
+        setupParticipantEventListeners();
+        setupDrawEventListeners();
+        // 初始化UI显示
+        updateWinnersDisplay();
+        updateHistoryRecords();
+      });
+    </script>
+    <!-- [/JSMOD] a5z_主应用初始化 -- 负责整个应用的初始化工作 -->
+  </body>
+</html>
